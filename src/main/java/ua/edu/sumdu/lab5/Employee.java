@@ -3,7 +3,7 @@ package ua.edu.sumdu.lab5;
 import java.util.Objects;
 
 /**
- * Клас предметної області, що описує працівника компанії.
+ * Клас предметної області, що описує працівника компанії з перевіркою коректності даних.
  */
 public class Employee {
     private String name;
@@ -14,7 +14,7 @@ public class Employee {
     private int experienceYears;
 
     /**
-     * Створює новий об'єкт працівника із заданими параметрами.
+     * Створює новий об'єкт працівника із заданими параметрами та виконує їх валідацію.
      *
      * @param name            повне ім'я працівника
      * @param position        посада
@@ -22,14 +22,15 @@ public class Employee {
      * @param email           електронна пошта
      * @param salary          заробітна плата
      * @param experienceYears стаж роботи у роках
+     * @throws IllegalArgumentException якщо хоча б один із параметрів має некоректне значення
      */
     public Employee(String name, String position, String department, String email, double salary, int experienceYears) {
-        this.name = name;
-        this.position = position;
-        this.department = department;
-        this.email = email;
-        this.salary = salary;
-        this.experienceYears = experienceYears;
+        setName(name);
+        setPosition(position);
+        setDepartment(department);
+        setEmail(email);
+        setSalary(salary);
+        setExperienceYears(experienceYears);
     }
 
     /**
@@ -45,9 +46,13 @@ public class Employee {
      * Встановлює повне ім'я працівника.
      *
      * @param name повне ім'я
+     * @throws IllegalArgumentException якщо ім'я порожнє або дорівнює null
      */
     public void setName(String name) {
-        this.name = name;
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Name cannot be null or empty.");
+        }
+        this.name = name.trim();
     }
 
     /**
@@ -63,9 +68,13 @@ public class Employee {
      * Встановлює посаду працівника.
      *
      * @param position посада
+     * @throws IllegalArgumentException якщо посада порожня або дорівнює null
      */
     public void setPosition(String position) {
-        this.position = position;
+        if (position == null || position.trim().isEmpty()) {
+            throw new IllegalArgumentException("Position cannot be null or empty.");
+        }
+        this.position = position.trim();
     }
 
     /**
@@ -81,9 +90,13 @@ public class Employee {
      * Встановлює назву відділу.
      *
      * @param department відділ
+     * @throws IllegalArgumentException якщо назва відділу порожня або дорівнює null
      */
     public void setDepartment(String department) {
-        this.department = department;
+        if (department == null || department.trim().isEmpty()) {
+            throw new IllegalArgumentException("Department cannot be null or empty.");
+        }
+        this.department = department.trim();
     }
 
     /**
@@ -99,9 +112,13 @@ public class Employee {
      * Встановлює електронну пошту працівника.
      *
      * @param email електронна пошта
+     * @throws IllegalArgumentException якщо пошта порожня, дорівнює null або має некоректний формат
      */
     public void setEmail(String email) {
-        this.email = email;
+        if (email == null || email.trim().isEmpty() || !email.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw new IllegalArgumentException("Invalid email format.");
+        }
+        this.email = email.trim();
     }
 
     /**
@@ -117,8 +134,12 @@ public class Employee {
      * Встановлює заробітну плату працівника.
      *
      * @param salary заробітна плата
+     * @throws IllegalArgumentException якщо заробітна плата від'ємна або не є коректним числом
      */
     public void setSalary(double salary) {
+        if (Double.isNaN(salary) || Double.isInfinite(salary) || salary < 0) {
+            throw new IllegalArgumentException("Salary cannot be negative.");
+        }
         this.salary = salary;
     }
 
@@ -135,8 +156,12 @@ public class Employee {
      * Встановлює стаж роботи у роках.
      *
      * @param experienceYears стаж роботи
+     * @throws IllegalArgumentException якщо стаж менший за 0 або більший за 70 років
      */
     public void setExperienceYears(int experienceYears) {
+        if (experienceYears < 0 || experienceYears > 70) {
+            throw new IllegalArgumentException("Experience years must be between 0 and 70.");
+        }
         this.experienceYears = experienceYears;
     }
 
