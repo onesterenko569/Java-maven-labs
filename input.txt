@@ -1,0 +1,6 @@
+COMPANY;SumDU Tech Solutions;Sumy, Ukraine;Software Engineering
+Employee;Ivan Petrenko;System Administrator;IT;ivan@company.com;35000.0;2;5
+ContractEmployee;Olena Kovalenko;Frontend Developer;IT;olena@company.com;40000.0;3;6;15000.0;2
+FullTimeEmployee;Petro Ivanov;Financial Analyst;FINANCE;petro@company.com;45000.0;4;20000.0;24;4
+Manager;Andrii Melnyk;Engineering Manager;OPERATIONS;andrii@company.com;65000.0;7;40000.0;28;12;30000.0;1
+Intern;Sofiia Bondar;Java Backend Intern;IT;sofiia@company.com;12000.0;0;Sumy State University;12;5
