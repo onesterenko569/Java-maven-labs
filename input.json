@@ -1,0 +1,35 @@
+[
+  {
+    "classType": "Employee",
+    "name": "Ivan Petrenko",
+    "position": "System Administrator",
+    "department": "IT",
+    "email": "ivan@company.com",
+    "salary": 35000.0,
+    "experienceYears": 2
+  },
+  {
+    "teamSize": 12,
+    "leadershipAllowance": 30000.0,
+    "annualBonus": 40000.0,
+    "paidVacationDays": 28,
+    "classType": "Manager",
+    "name": "Andrii Melnyk",
+    "position": "Engineering Manager",
+    "department": "OPERATIONS",
+    "email": "andrii@company.com",
+    "salary": 65000.0,
+    "experienceYears": 7
+  },
+  {
+    "universityName": "Sumy State University",
+    "mentorshipDurationWeeks": 12,
+    "classType": "Intern",
+    "name": "Sofiia Bondar",
+    "position": "Java Backend Intern",
+    "department": "IT",
+    "email": "sofiia@company.com",
+    "salary": 12000.0,
+    "experienceYears": 0
+  }
+]
