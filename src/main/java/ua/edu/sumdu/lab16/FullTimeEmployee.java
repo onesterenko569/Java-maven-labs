@@ -10,9 +10,9 @@ public class FullTimeEmployee extends Employee {
     private int paidVacationDays;
 
     /**
-     * Створює об'єкт штатного працівника із заданими параметрами та валідацією.
+     * Створює об’єкт штатного працівника із заданими параметрами та валідацією.
      *
-     * @param name             повне ім'я працівника
+     * @param name             повне ім’я працівника
      * @param position         посада
      * @param department       відділ компанії
      * @param email            електронна пошта
@@ -50,7 +50,7 @@ public class FullTimeEmployee extends Employee {
      * Встановлює річний бонус штатного працівника.
      *
      * @param annualBonus річний бонус
-     * @throws IllegalArgumentException якщо бонус від'ємний або не є коректним числом
+     * @throws IllegalArgumentException якщо бонус від’ємний або не є коректним числом
      */
     public void setAnnualBonus(double annualBonus) {
         if (Double.isNaN(annualBonus) || Double.isInfinite(annualBonus) || annualBonus < 0) {
@@ -92,14 +92,15 @@ public class FullTimeEmployee extends Employee {
     }
 
     /**
-     * Повертає рядкове подання штатного працівника.
+     * Повертає рядкове подання штатного працівника включно з {@link java.util.UUID}.
      *
      * @return рядок з інформацією про штатного працівника
      */
     @Override
     public String toString() {
         return "FullTimeEmployee{" +
-                "name='" + getName() + '\'' +
+                "uuid=" + getUuid() +
+                ", name='" + getName() + '\'' +
                 ", position='" + getPosition() + '\'' +
                 ", department=" + getDepartment() + " (" + getDepartment().getTitle() + ")" +
                 ", email='" + getEmail() + '\'' +
@@ -112,10 +113,10 @@ public class FullTimeEmployee extends Employee {
     }
 
     /**
-     * Порівнює поточний об'єкт штатного працівника з іншим об'єктом на рівність.
+     * Порівнює поточний об’єкт штатного працівника з іншим об’єктом на рівність.
      *
-     * @param o об'єкт для порівняння
-     * @return true, якщо об'єкти рівні
+     * @param o об’єкт для порівняння
+     * @return true, якщо об’єкти рівні
      */
     @Override
     public boolean equals(Object o) {
@@ -134,9 +135,9 @@ public class FullTimeEmployee extends Employee {
     }
 
     /**
-     * Обчислює хеш-код об'єкта штатного працівника.
+     * Обчислює хеш-код об’єкта штатного працівника.
      *
-     * @return хеш-код об'єкта
+     * @return хеш-код об’єкта
      */
     @Override
     public int hashCode() {

@@ -10,9 +10,9 @@ public class ContractEmployee extends Employee {
     private double projectCompletionBonus;
 
     /**
-     * Створює об'єкт контрактного працівника із заданими параметрами та валідацією.
+     * Створює об’єкт контрактного працівника із заданими параметрами та валідацією.
      *
-     * @param name                   повне ім'я працівника
+     * @param name                   повне ім’я працівника
      * @param position               посада
      * @param department             відділ компанії
      * @param email                  електронна пошта
@@ -72,7 +72,7 @@ public class ContractEmployee extends Employee {
      * Встановлює бонус за завершення проєкту.
      *
      * @param projectCompletionBonus сума бонусу
-     * @throws IllegalArgumentException якщо бонус від'ємний або не є коректним числом
+     * @throws IllegalArgumentException якщо бонус від’ємний або не є коректним числом
      */
     public void setProjectCompletionBonus(double projectCompletionBonus) {
         if (Double.isNaN(projectCompletionBonus) || Double.isInfinite(projectCompletionBonus) || projectCompletionBonus < 0) {
@@ -92,14 +92,15 @@ public class ContractEmployee extends Employee {
     }
 
     /**
-     * Повертає рядкове подання контрактного працівника.
+     * Повертає рядкове подання контрактного працівника включно з {@link java.util.UUID}.
      *
      * @return рядок з інформацією про контрактного працівника
      */
     @Override
     public String toString() {
         return "ContractEmployee{" +
-                "name='" + getName() + '\'' +
+                "uuid=" + getUuid() +
+                ", name='" + getName() + '\'' +
                 ", position='" + getPosition() + '\'' +
                 ", department=" + getDepartment() + " (" + getDepartment().getTitle() + ")" +
                 ", email='" + getEmail() + '\'' +
@@ -112,10 +113,10 @@ public class ContractEmployee extends Employee {
     }
 
     /**
-     * Порівнює поточний об'єкт контрактного працівника з іншим об'єктом на рівність.
+     * Порівнює поточний об’єкт контрактного працівника з іншим об’єктом на рівність.
      *
-     * @param o об'єкт для порівняння
-     * @return true, якщо об'єкти рівні
+     * @param o об’єкт для порівняння
+     * @return true, якщо об’єкти рівні
      */
     @Override
     public boolean equals(Object o) {
@@ -134,9 +135,9 @@ public class ContractEmployee extends Employee {
     }
 
     /**
-     * Обчислює хеш-код об'єкта контрактного працівника.
+     * Обчислює хеш-код об’єкта контрактного працівника.
      *
-     * @return хеш-код об'єкта
+     * @return хеш-код об’єкта
      */
     @Override
     public int hashCode() {

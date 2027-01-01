@@ -1,12 +1,15 @@
 package ua.edu.sumdu.lab16;
 
 import java.util.Objects;
+import java.util.UUID;
 
 /**
- * Абстрактний базовий клас предметної області, що описує працівника компанії
- * та реалізує природне сортування за ПІБ через інтерфейс {@link Comparable}.
+ * Абстрактний базовий клас предметної області, що описує працівника компанії,
+ * реалізує природне сортування за ПІБ через інтерфейс {@link Comparable}
+ * та ідентифікацію об’єктів через інтерфейс {@link Identifiable}.
  */
-public abstract class Employee implements Comparable<Employee> {
+public abstract class Employee implements Comparable<Employee>, Identifiable {
+    private final UUID uuid;
     private String classType;
     private String name;
     private String position;
@@ -16,7 +19,8 @@ public abstract class Employee implements Comparable<Employee> {
     private int experienceYears;
 
     /**
-     * Створює новий об’єкт працівника із заданими параметрами та виконує їх валідацію.
+     * Створює новий об’єкт працівника із заданими параметрами, виконує їх валідацію
+     * та автоматично генерує унікальний ідентифікатор {@link UUID}.
      *
      * @param name            повне ім’я працівника
      * @param position        посада
@@ -27,6 +31,7 @@ public abstract class Employee implements Comparable<Employee> {
      * @throws IllegalArgumentException якщо хоча б один із параметрів має некоректне значення
      */
     public Employee(String name, String position, Department department, String email, double salary, int experienceYears) {
+        this.uuid = UUID.randomUUID();
         this.classType = getClass().getSimpleName();
         setName(name);
         setPosition(position);
@@ -34,6 +39,16 @@ public abstract class Employee implements Comparable<Employee> {
         setEmail(email);
         setSalary(salary);
         setExperienceYears(experienceYears);
+    }
+
+    /**
+     * Повертає унікальний ідентифікатор працівника.
+     *
+     * @return ідентифікатор {@link UUID}
+     */
+    @Override
+    public UUID getUuid() {
+        return uuid;
     }
 
     /**
@@ -250,14 +265,15 @@ public abstract class Employee implements Comparable<Employee> {
     }
 
     /**
-     * Повертає рядкове подання базового об’єкта працівника.
+     * Повертає рядкове подання базового об’єкта працівника включно з {@link UUID}.
      *
      * @return рядок з інформацією про працівника
      */
     @Override
     public String toString() {
         return "Employee{" +
-                "name='" + name + '\'' +
+                "uuid=" + uuid +
+                ", name='" + name + '\'' +
                 ", position='" + position + '\'' +
                 ", department=" + department + " (" + department.getTitle() + ")" +
                 ", email='" + email + '\'' +
@@ -268,7 +284,8 @@ public abstract class Employee implements Comparable<Employee> {
     }
 
     /**
-     * Порівнює поточний об’єкт працівника з іншим об’єктом на рівність.
+     * Порівнює поточний об’єкт працівника з іншим об’єктом на рівність за предметними полями
+     * (без {@code uuid}, щоб зберегти агрегування однакових позицій у {@link Company}).
      *
      * @param o об’єкт для порівняння
      * @return true, якщо об’єкти мають однакові значення полів
@@ -292,7 +309,7 @@ public abstract class Employee implements Comparable<Employee> {
     }
 
     /**
-     * Обчислює хеш-код об’єкта на основі значень його полів.
+     * Обчислює хеш-код об’єкта на основі предметних полів (без {@code uuid}).
      *
      * @return хеш-код об’єкта
      */

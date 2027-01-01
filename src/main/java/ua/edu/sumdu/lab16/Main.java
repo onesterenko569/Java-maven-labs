@@ -6,16 +6,15 @@ import java.util.Scanner;
 
 /**
  * Драйвер-клас для демонстрації роботи класу-контейнера {@link Company}
- * з абстрактним базовим класом {@link Employee}, лямбда-виразами для
- * реалізації {@link Comparator}, сортуванням колекції через
- * {@link java.util.Collections#sort(java.util.List, Comparator)}
- * та обробкою даних у файлі {@code input.txt}.
+ * з абстрактним базовим класом {@link Employee}, інтерфейсом {@link Identifiable},
+ * унікальними ідентифікаторами {@link java.util.UUID}, пошуком за UUID,
+ * лямбда-виразами для {@link Comparator} та обробкою даних у файлі {@code input.txt}.
  */
 public class Main {
 
     /**
      * Точка входу в програму. Завантажує об’єкт {@link Company} та його працівників із {@code input.txt},
-     * обробляє команди меню (включно з підменю сортування за різними критеріями)
+     * обробляє команди меню (пошук, включно з UUID, додавання, перегляд і сортування)
      * та зберігає актуальний стан під час завершення роботи.
      *
      * @param args аргументи командного рядка
@@ -62,8 +61,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("====================================================");
-        System.out.println("Practical Work #15 | Variant 4");
-        System.out.println("Topic: Lambda Expressions (Comparator)");
+        System.out.println("Practical Work #16 | Variant 4");
+        System.out.println("Topic: UUID, Identifiable, and JavaFX GUI");
         System.out.println("Student: Oleksandr Nesterenko, Group IN-41/1");
         System.out.println("====================================================");
     }
@@ -82,7 +81,8 @@ public class Main {
     }
 
     /**
-     * Відображає підменю пошуку об’єктів у компанії за критеріями без зміни структури колекції.
+     * Відображає підменю пошуку об’єктів у компанії за критеріями (включно з {@link java.util.UUID})
+     * без зміни структури колекції.
      *
      * @param scanner об’єкт для зчитування даних із клавіатури
      * @param company об’єкт компанії-контейнера
@@ -94,6 +94,7 @@ public class Main {
             System.out.println("2. Search by department");
             System.out.println("3. Search by monthly salary range");
             System.out.println("4. Search by employee type (class in hierarchy)");
+            System.out.println("5. Search by UUID");
             System.out.println("0. Return to main menu");
             System.out.print("Select search criterion: ");
 
@@ -126,12 +127,40 @@ public class Main {
                         displaySearchResults(company, byType, "employee type '" + typeName + "'");
                     }
                     break;
+                case "5":
+                    handleSearchByUuid(scanner, company);
+                    break;
                 case "0":
                     System.out.println("Returning to main menu.");
                     return;
                 default:
-                    System.out.println("Error: invalid option. Please enter a number from 0 to 4.");
+                    System.out.println("Error: invalid option. Please enter a number from 0 to 5.");
             }
+        }
+    }
+
+    /**
+     * Зчитує {@link java.util.UUID} у вигляді рядка, виконує пошук у компанії
+     * та коректно обробляє некоректний формат або відсутність об’єкта.
+     *
+     * @param scanner об’єкт для зчитування даних
+     * @param company об’єкт компанії-контейнера
+     */
+    private static void handleSearchByUuid(Scanner scanner, Company company) {
+        System.out.print("Enter UUID to search: ");
+        String uuidInput = scanner.nextLine().trim();
+        try {
+            Employee found = company.searchByUuid(uuidInput);
+            System.out.println("\n=== Search Result (UUID: " + uuidInput + ") ===");
+            if (found == null) {
+                System.out.println("Employee with UUID '" + uuidInput + "' was not found.");
+                return;
+            }
+            int quantity = company.getEmployeeQuantity(found);
+            System.out.println("Found: [Qty: " + quantity + "] [" + found.getClass().getSimpleName() + "] " + found.toString());
+            System.out.println("Total compensation per person: " + found.calculateTotalCompensation());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: invalid UUID format (" + e.getMessage() + ").");
         }
     }
 
@@ -257,8 +286,8 @@ public class Main {
 
                 int quantity = readInt(scanner, "Enter quantity to add (must be > 0): ");
                 company.addNewEmployee(newEmployee, quantity);
-                System.out.println("Employee processed via Company.addNewEmployee()! Current quantity for this record: "
-                        + company.getEmployeeQuantity(newEmployee)
+                System.out.println("Employee processed via Company.addNewEmployee()! UUID: " + newEmployee.getUuid()
+                        + " | Current quantity for this record: " + company.getEmployeeQuantity(newEmployee)
                         + " | Unique positions: " + company.getEmployees().size()
                         + " | Total staff: " + company.getTotalStaffCount());
                 return;

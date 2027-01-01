@@ -10,9 +10,9 @@ public class Intern extends Employee {
     private int mentorshipDurationWeeks;
 
     /**
-     * Створює об'єкт стажера із заданими параметрами та валідацією.
+     * Створює об’єкт стажера із заданими параметрами та валідацією.
      *
-     * @param name                    повне ім'я стажера
+     * @param name                    повне ім’я стажера
      * @param position                напрям стажування (посада)
      * @param department              відділ компанії
      * @param email                   електронна пошта
@@ -92,14 +92,15 @@ public class Intern extends Employee {
     }
 
     /**
-     * Повертає рядкове подання об'єкта стажера.
+     * Повертає рядкове подання об’єкта стажера включно з {@link java.util.UUID}.
      *
      * @return рядок з інформацією про стажера
      */
     @Override
     public String toString() {
         return "Intern{" +
-                "name='" + getName() + '\'' +
+                "uuid=" + getUuid() +
+                ", name='" + getName() + '\'' +
                 ", position='" + getPosition() + '\'' +
                 ", department=" + getDepartment() + " (" + getDepartment().getTitle() + ")" +
                 ", email='" + getEmail() + '\'' +
@@ -112,10 +113,10 @@ public class Intern extends Employee {
     }
 
     /**
-     * Порівнює поточний об'єкт стажера з іншим об'єктом на рівність.
+     * Порівнює поточний об’єкт стажера з іншим об’єктом на рівність.
      *
-     * @param o об'єкт для порівняння
-     * @return true, якщо об'єкти рівні
+     * @param o об’єкт для порівняння
+     * @return true, якщо об’єкти рівні
      */
     @Override
     public boolean equals(Object o) {
@@ -134,9 +135,9 @@ public class Intern extends Employee {
     }
 
     /**
-     * Обчислює хеш-код об'єкта стажера.
+     * Обчислює хеш-код об’єкта стажера.
      *
-     * @return хеш-код об'єкта
+     * @return хеш-код об’єкта
      */
     @Override
     public int hashCode() {

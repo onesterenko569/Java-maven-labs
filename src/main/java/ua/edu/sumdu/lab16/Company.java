@@ -1,16 +1,23 @@
 package ua.edu.sumdu.lab16;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.UUID;
 
 /**
  * Клас-контейнер предметної області, що описує компанію,
  * реалізує агрегацію колекції працівників {@link ArrayList},
- * облік їх кількості за допомогою класу-обгортки {@link Integer}
- * та сортування об’єктів через {@link Comparable} і {@link Comparator}.
+ * облік їх кількості за допомогою класу-обгортки {@link Integer},
+ * пошук за атрибутами та {@link UUID}, а також сортування через
+ * {@link Comparable} і {@link Comparator}.
  */
 public class Company {
 
@@ -300,6 +307,41 @@ public class Company {
             }
         }
         return matchingEmployees;
+    }
+
+    /**
+     * Виконує пошук працівника у колекції за об’єктом {@link UUID}.
+     *
+     * @param targetUuid шуканий ідентифікатор {@link UUID}
+     * @return знайдений об’єкт {@link Employee} або {@code null}, якщо запис не знайдено
+     */
+    public Employee searchByUuid(UUID targetUuid) {
+        if (targetUuid == null) {
+            return null;
+        }
+
+        for (int i = 0; i < employees.size(); i++) {
+            Employee current = employees.get(i);
+            if (targetUuid.equals(current.getUuid())) {
+                return current;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Перетворює рядкове подання {@link UUID} та виконує пошук працівника у колекції.
+     *
+     * @param uuidText рядок із {@link UUID}
+     * @return знайдений об’єкт {@link Employee} або {@code null}, якщо запис не знайдено
+     * @throws IllegalArgumentException якщо рядок порожній або має некоректний формат {@link UUID}
+     */
+    public Employee searchByUuid(String uuidText) {
+        if (uuidText == null || uuidText.trim().isEmpty()) {
+            throw new IllegalArgumentException("UUID cannot be empty.");
+        }
+        UUID parsedUuid = UUID.fromString(uuidText.trim());
+        return searchByUuid(parsedUuid);
     }
 
     /**

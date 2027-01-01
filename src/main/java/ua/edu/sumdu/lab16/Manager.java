@@ -10,9 +10,9 @@ public class Manager extends FullTimeEmployee {
     private double leadershipAllowance;
 
     /**
-     * Створює об'єкт керівника із заданими параметрами та валідацією.
+     * Створює об’єкт керівника із заданими параметрами та валідацією.
      *
-     * @param name                повне ім'я керівника
+     * @param name                повне ім’я керівника
      * @param position            посада
      * @param department          відділ компанії
      * @param email               електронна пошта
@@ -76,7 +76,7 @@ public class Manager extends FullTimeEmployee {
      * Встановлює річну надбавку за управління командою.
      *
      * @param leadershipAllowance сума надбавки
-     * @throws IllegalArgumentException якщо надбавка від'ємна або не є коректним числом
+     * @throws IllegalArgumentException якщо надбавка від’ємна або не є коректним числом
      */
     public void setLeadershipAllowance(double leadershipAllowance) {
         if (Double.isNaN(leadershipAllowance) || Double.isInfinite(leadershipAllowance) || leadershipAllowance < 0) {
@@ -96,14 +96,15 @@ public class Manager extends FullTimeEmployee {
     }
 
     /**
-     * Повертає рядкове подання об'єкта керівника.
+     * Повертає рядкове подання об’єкта керівника включно з {@link java.util.UUID}.
      *
      * @return рядок з інформацією про керівника
      */
     @Override
     public String toString() {
         return "Manager{" +
-                "name='" + getName() + '\'' +
+                "uuid=" + getUuid() +
+                ", name='" + getName() + '\'' +
                 ", position='" + getPosition() + '\'' +
                 ", department=" + getDepartment() + " (" + getDepartment().getTitle() + ")" +
                 ", email='" + getEmail() + '\'' +
@@ -118,10 +119,10 @@ public class Manager extends FullTimeEmployee {
     }
 
     /**
-     * Порівнює поточний об'єкт керівника з іншим об'єктом на рівність.
+     * Порівнює поточний об’єкт керівника з іншим об’єктом на рівність.
      *
-     * @param o об'єкт для порівняння
-     * @return true, якщо об'єкти рівні
+     * @param o об’єкт для порівняння
+     * @return true, якщо об’єкти рівні
      */
     @Override
     public boolean equals(Object o) {
@@ -140,9 +141,9 @@ public class Manager extends FullTimeEmployee {
     }
 
     /**
-     * Обчислює хеш-код об'єкта керівника.
+     * Обчислює хеш-код об’єкта керівника.
      *
-     * @return хеш-код об'єкта
+     * @return хеш-код об’єкта
      */
     @Override
     public int hashCode() {
