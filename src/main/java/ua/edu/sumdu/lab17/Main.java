@@ -6,17 +6,15 @@ import java.util.Scanner;
 
 /**
  * Драйвер-клас для демонстрації роботи класу-контейнера {@link Company}
- * з абстрактним базовим класом {@link Employee}, лямбда-виразами для
- * реалізації {@link Comparator}, сортуванням колекції через
- * {@link java.util.Collections#sort(java.util.List, Comparator)}
- * та обробкою даних у файлі {@code input.txt}.
+ * з операціями пошуку, додавання, модифікації ({@link Company#update(Employee, Employee)}),
+ * видалення ({@link Company#delete(Employee)}), сортування через лямбда-вирази
+ * {@link Comparator} та збереження даних у файлі {@code input.txt}.
  */
 public class Main {
 
     /**
      * Точка входу в програму. Завантажує об’єкт {@link Company} та його працівників із {@code input.txt},
-     * обробляє команди меню (включно з підменю сортування за різними критеріями)
-     * та зберігає актуальний стан під час завершення роботи.
+     * обробляє команди головного меню та зберігає актуальний стан під час завершення роботи.
      *
      * @param args аргументи командного рядка
      */
@@ -39,18 +37,24 @@ public class Main {
                     handleAddEmployeeMenu(scanner, company);
                     break;
                 case "3":
-                    displayCompanyAndEmployees(company);
+                    handleUpdateEmployeeMenu(scanner, company);
                     break;
                 case "4":
-                    handleSortMenu(scanner, company);
+                    handleDeleteEmployeeMenu(scanner, company);
                     break;
                 case "5":
+                    displayCompanyAndEmployees(company);
+                    break;
+                case "6":
+                    handleSortMenu(scanner, company);
+                    break;
+                case "7":
                     Company.saveToTextFile(company, Company.DEFAULT_FILE_NAME);
                     running = false;
                     System.out.println("Exiting program. Goodbye!");
                     break;
                 default:
-                    System.out.println("Error: invalid menu option. Please enter 1, 2, 3, 4, or 5.");
+                    System.out.println("Error: invalid menu option. Please enter a number from 1 to 7.");
             }
         }
 
@@ -62,8 +66,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("====================================================");
-        System.out.println("Practical Work #15 | Variant 4");
-        System.out.println("Topic: Lambda Expressions (Comparator)");
+        System.out.println("Laboratory Work #17 | Variant 4");
+        System.out.println("Topic: Modification and Deletion in Collections");
         System.out.println("Student: Oleksandr Nesterenko, Group IN-41/1");
         System.out.println("====================================================");
     }
@@ -75,9 +79,11 @@ public class Main {
         System.out.println("\n=== Main Menu ===");
         System.out.println("1. Search for an employee in Company");
         System.out.println("2. Add a new employee to Company (with quantity)");
-        System.out.println("3. Display Company information and all employees");
-        System.out.println("4. Display sorted information about all employees");
-        System.out.println("5. Exit the program (save to input.txt)");
+        System.out.println("3. Modify an employee in Company");
+        System.out.println("4. Delete an employee from Company");
+        System.out.println("5. Display Company information and all employees");
+        System.out.println("6. Display sorted information about all employees");
+        System.out.println("7. Exit the program (save to input.txt)");
         System.out.print("Select an option: ");
     }
 
@@ -136,6 +142,271 @@ public class Main {
     }
 
     /**
+     * Обробляє модифікацію обраного працівника через метод {@link Company#update(Employee, Employee)}.
+     *
+     * @param scanner об’єкт для зчитування даних
+     * @param company об’єкт компанії-контейнера
+     */
+    private static void handleUpdateEmployeeMenu(Scanner scanner, Company company) {
+        ArrayList<Employee> list = company.getEmployees();
+        System.out.println("\n--- Modify Employee ---");
+        if (list.isEmpty()) {
+            System.out.println("The company has no employees to modify.");
+            return;
+        }
+
+        displayIndexedEmployees(company);
+        int selectedIndex = readEmployeeIndex(scanner, list.size(), "modify");
+        if (selectedIndex < 0) {
+            System.out.println("Modification cancelled. Returning to main menu.");
+            return;
+        }
+
+        Employee existingEmployee = list.get(selectedIndex);
+        System.out.println("\nSelected employee: " + existingEmployee.toString());
+
+        Employee updatedEmployee = buildUpdatedEmployee(scanner, existingEmployee);
+        if (updatedEmployee == null) {
+            return;
+        }
+
+        int previousPositions = company.getEmployees().size();
+        boolean updated = company.update(existingEmployee, updatedEmployee);
+        if (!updated) {
+            System.out.println("Update failed: employee was not found in the company.");
+            return;
+        }
+
+        if (company.getEmployees().size() < previousPositions) {
+            System.out.println("Employee updated and merged with an identical existing record! "
+                    + "Unique positions: " + company.getEmployees().size()
+                    + " | Total staff: " + company.getTotalStaffCount());
+        } else {
+            System.out.println("Employee updated successfully via Company.update()!");
+            System.out.println("Updated record: [" + updatedEmployee.getClass().getSimpleName() + "] "
+                    + updatedEmployee.toString());
+        }
+    }
+
+    /**
+     * Формує новий об’єкт того самого класу з одним зміненим атрибутом і валідацією.
+     *
+     * @param scanner  об’єкт для зчитування даних
+     * @param existing наявний об’єкт працівника
+     * @return новий об’єкт {@link Employee} або {@code null}, якщо операцію скасовано чи введення некоректне
+     */
+    private static Employee buildUpdatedEmployee(Scanner scanner, Employee existing) {
+        String name = existing.getName();
+        String position = existing.getPosition();
+        Department department = existing.getDepartment();
+        String email = existing.getEmail();
+        double salary = existing.getSalary();
+        int experienceYears = existing.getExperienceYears();
+
+        boolean isContract = existing instanceof ContractEmployee;
+        boolean isManager = existing instanceof Manager;
+        boolean isFullTime = existing instanceof FullTimeEmployee && !isManager;
+        boolean isIntern = existing instanceof Intern;
+
+        int contractDurationMonths = 0;
+        double projectCompletionBonus = 0.0;
+        double annualBonus = 0.0;
+        int paidVacationDays = 0;
+        int teamSize = 0;
+        double leadershipAllowance = 0.0;
+        String universityName = "";
+        int mentorshipDurationWeeks = 0;
+
+        int maxOption = 6;
+        if (isContract) {
+            ContractEmployee c = (ContractEmployee) existing;
+            contractDurationMonths = c.getContractDurationMonths();
+            projectCompletionBonus = c.getProjectCompletionBonus();
+            maxOption = 8;
+        } else if (isManager) {
+            Manager m = (Manager) existing;
+            annualBonus = m.getAnnualBonus();
+            paidVacationDays = m.getPaidVacationDays();
+            teamSize = m.getTeamSize();
+            leadershipAllowance = m.getLeadershipAllowance();
+            maxOption = 10;
+        } else if (isFullTime) {
+            FullTimeEmployee f = (FullTimeEmployee) existing;
+            annualBonus = f.getAnnualBonus();
+            paidVacationDays = f.getPaidVacationDays();
+            maxOption = 8;
+        } else if (isIntern) {
+            Intern intern = (Intern) existing;
+            universityName = intern.getUniversityName();
+            mentorshipDurationWeeks = intern.getMentorshipDurationWeeks();
+            maxOption = 8;
+        }
+
+        while (true) {
+            System.out.println("\nSelect attribute to modify:");
+            System.out.println("  1. Full name (current: '" + name + "')");
+            System.out.println("  2. Position (current: '" + position + "')");
+            System.out.println("  3. Department (current: " + department.name() + " - " + department.getTitle() + ")");
+            System.out.println("  4. Email (current: '" + email + "')");
+            System.out.println("  5. Monthly salary / rate (current: " + salary + ")");
+            System.out.println("  6. Experience in years (current: " + experienceYears + ")");
+            if (isContract) {
+                System.out.println("  7. Contract duration in months (current: " + contractDurationMonths + ")");
+                System.out.println("  8. Project completion bonus (current: " + projectCompletionBonus + ")");
+            } else if (isManager) {
+                System.out.println("  7. Annual bonus (current: " + annualBonus + ")");
+                System.out.println("  8. Paid vacation days (current: " + paidVacationDays + ")");
+                System.out.println("  9. Team size (current: " + teamSize + ")");
+                System.out.println("  10. Leadership allowance (current: " + leadershipAllowance + ")");
+            } else if (isFullTime) {
+                System.out.println("  7. Annual bonus (current: " + annualBonus + ")");
+                System.out.println("  8. Paid vacation days (current: " + paidVacationDays + ")");
+            } else if (isIntern) {
+                System.out.println("  7. University name (current: '" + universityName + "')");
+                System.out.println("  8. Mentorship duration in weeks (current: " + mentorshipDurationWeeks + ")");
+            }
+            System.out.println("  0. Cancel modification");
+            System.out.print("Select attribute (0-" + maxOption + "): ");
+
+            String attrChoice = scanner.nextLine().trim();
+            if ("0".equals(attrChoice)) {
+                System.out.println("Modification cancelled. Returning to main menu.");
+                return null;
+            }
+
+            try {
+                switch (attrChoice) {
+                    case "1":
+                        name = readNonEmptyString(scanner, "Enter new full name: ");
+                        break;
+                    case "2":
+                        position = readNonEmptyString(scanner, "Enter new position: ");
+                        break;
+                    case "3":
+                        department = readDepartment(scanner);
+                        break;
+                    case "4":
+                        email = readNonEmptyString(scanner, "Enter new email: ");
+                        break;
+                    case "5":
+                        salary = readDouble(scanner, "Enter new monthly salary / rate: ");
+                        break;
+                    case "6":
+                        experienceYears = readInt(scanner, "Enter new experience (years, 0-70): ");
+                        break;
+                    case "7":
+                        if (isContract) {
+                            contractDurationMonths = readInt(scanner, "Enter new contract duration (months, 1-60): ");
+                        } else if (isManager || isFullTime) {
+                            annualBonus = readDouble(scanner, "Enter new annual bonus: ");
+                        } else if (isIntern) {
+                            universityName = readNonEmptyString(scanner, "Enter new university name: ");
+                        } else {
+                            System.out.println("Error: invalid attribute option.");
+                            continue;
+                        }
+                        break;
+                    case "8":
+                        if (isContract) {
+                            projectCompletionBonus = readDouble(scanner, "Enter new project completion bonus: ");
+                        } else if (isManager || isFullTime) {
+                            paidVacationDays = readInt(scanner, "Enter new paid vacation days (0-60): ");
+                        } else if (isIntern) {
+                            mentorshipDurationWeeks = readInt(scanner, "Enter new mentorship duration (weeks, 1-52): ");
+                        } else {
+                            System.out.println("Error: invalid attribute option.");
+                            continue;
+                        }
+                        break;
+                    case "9":
+                        if (isManager) {
+                            teamSize = readInt(scanner, "Enter new team size (1-500): ");
+                        } else {
+                            System.out.println("Error: invalid attribute option. Please enter a number from 0 to " + maxOption + ".");
+                            continue;
+                        }
+                        break;
+                    case "10":
+                        if (isManager) {
+                            leadershipAllowance = readDouble(scanner, "Enter new annual leadership allowance: ");
+                        } else {
+                            System.out.println("Error: invalid attribute option. Please enter a number from 0 to " + maxOption + ".");
+                            continue;
+                        }
+                        break;
+                    default:
+                        System.out.println("Error: invalid attribute option. Please enter a number from 0 to " + maxOption + ".");
+                        continue;
+                }
+
+                if (isContract) {
+                    return new ContractEmployee(name, position, department, email, salary,
+                            experienceYears, contractDurationMonths, projectCompletionBonus);
+                }
+                if (isManager) {
+                    return new Manager(name, position, department, email, salary,
+                            experienceYears, annualBonus, paidVacationDays, teamSize, leadershipAllowance);
+                }
+                if (isFullTime) {
+                    return new FullTimeEmployee(name, position, department, email, salary,
+                            experienceYears, annualBonus, paidVacationDays);
+                }
+                if (isIntern) {
+                    return new Intern(name, position, department, email, salary,
+                            experienceYears, universityName, mentorshipDurationWeeks);
+                }
+                System.out.println("Error: unsupported employee type.");
+                return null;
+            } catch (IllegalArgumentException e) {
+                System.out.println("Validation error: " + e.getMessage() + " Modification cancelled.");
+                return null;
+            }
+        }
+    }
+
+    /**
+     * Обробляє видалення обраного працівника з підтвердженням через метод {@link Company#delete(Employee)}.
+     *
+     * @param scanner об’єкт для зчитування даних
+     * @param company об’єкт компанії-контейнера
+     */
+    private static void handleDeleteEmployeeMenu(Scanner scanner, Company company) {
+        ArrayList<Employee> list = company.getEmployees();
+        System.out.println("\n--- Delete Employee ---");
+        if (list.isEmpty()) {
+            System.out.println("The company has no employees to delete.");
+            return;
+        }
+
+        displayIndexedEmployees(company);
+        int selectedIndex = readEmployeeIndex(scanner, list.size(), "delete");
+        if (selectedIndex < 0) {
+            System.out.println("Deletion cancelled. Returning to main menu.");
+            return;
+        }
+
+        Employee targetEmployee = list.get(selectedIndex);
+        int targetQuantity = company.getEmployeeQuantity(targetEmployee);
+        System.out.println("\nSelected for deletion: [Qty: " + targetQuantity + "] ["
+                + targetEmployee.getClass().getSimpleName() + "] " + targetEmployee.toString());
+
+        boolean confirmed = readConfirmation(scanner, "Are you sure you want to delete this employee record? (y/n): ");
+        if (!confirmed) {
+            System.out.println("Deletion cancelled. Record was kept.");
+            return;
+        }
+
+        boolean deleted = company.delete(targetEmployee);
+        if (deleted) {
+            System.out.println("Employee deleted successfully via Company.delete()! "
+                    + "Unique positions: " + company.getEmployees().size()
+                    + " | Total staff: " + company.getTotalStaffCount());
+        } else {
+            System.out.println("Deletion failed: employee was not found in the company.");
+        }
+    }
+
+    /**
      * Відображає підменю вибору критерію сортування з використанням
      * лямбда-виразів для реалізації інтерфейсу {@link Comparator}.
      *
@@ -189,6 +460,21 @@ public class Main {
                 default:
                     System.out.println("Error: invalid option. Please enter 0, 1, 2, or 3.");
             }
+        }
+    }
+
+    /**
+     * Виводить пронумерований список усіх працівників для вибору під час модифікації або видалення.
+     *
+     * @param company об’єкт компанії-контейнера
+     */
+    private static void displayIndexedEmployees(Company company) {
+        ArrayList<Employee> list = company.getEmployees();
+        ArrayList<Integer> counts = company.getQuantities();
+        for (int i = 0; i < list.size(); i++) {
+            Employee current = list.get(i);
+            int quantity = counts.get(i).intValue();
+            System.out.println((i + 1) + ". [Qty: " + quantity + "] [" + current.getClass().getSimpleName() + "] " + current.toString());
         }
     }
 
@@ -416,6 +702,34 @@ public class Main {
                 return departments[choice - 1];
             }
             System.out.println("Error: invalid department number. Try again.");
+        }
+    }
+
+    private static int readEmployeeIndex(Scanner scanner, int maxSize, String actionName) {
+        while (true) {
+            int choice = readInt(scanner, "Enter employee number to " + actionName + " (1-" + maxSize + ", or 0 to cancel): ");
+            if (choice == 0) {
+                return -1;
+            }
+            if (choice >= 1 && choice <= maxSize) {
+                return choice - 1;
+            }
+            System.out.println("Error: employee with number " + choice + " was not found. Enter a number from 1 to "
+                    + maxSize + " (or 0 to cancel).");
+        }
+    }
+
+    private static boolean readConfirmation(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim().toLowerCase();
+            if ("y".equals(input) || "yes".equals(input)) {
+                return true;
+            }
+            if ("n".equals(input) || "no".equals(input)) {
+                return false;
+            }
+            System.out.println("Error: please enter 'y' (yes) or 'n' (no).");
         }
     }
 

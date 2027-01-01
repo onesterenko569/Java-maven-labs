@@ -1,6 +1,11 @@
 package ua.edu.sumdu.lab17;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,8 +14,9 @@ import java.util.Comparator;
 /**
  * Клас-контейнер предметної області, що описує компанію,
  * реалізує агрегацію колекції працівників {@link ArrayList},
- * облік їх кількості за допомогою класу-обгортки {@link Integer}
- * та сортування об’єктів через {@link Comparable} і {@link Comparator}.
+ * облік їх кількості за допомогою класу-обгортки {@link Integer},
+ * модифікацію та видалення елементів, пошук і сортування через
+ * {@link Comparable} і {@link Comparator}.
  */
 public class Company {
 
@@ -181,6 +187,63 @@ public class Company {
             employees.add(emp);
             quantities.add(Integer.valueOf(quantity));
         }
+    }
+
+    /**
+     * Модифікує наявний об’єкт працівника у колекції, замінюючи його на {@code newObject}.
+     * Пошук здійснюється за допомогою {@link Employee#equals(Object)}.
+     * Якщо оновлений об’єкт повністю збігається з іншим наявним записом,
+     * кількості обох позицій об’єднуються для збереження узгодженості колекції.
+     *
+     * @param existingObject поточний об’єкт працівника, який потрібно змінити
+     * @param newObject      новий об’єкт працівника з оновленими значеннями полів
+     * @return {@code true}, якщо оновлення виконано; {@code false}, якщо об’єкт не знайдено або передано null
+     */
+    public boolean update(Employee existingObject, Employee newObject) {
+        if (existingObject == null || newObject == null) {
+            return false;
+        }
+
+        int existingIndex = employees.indexOf(existingObject);
+        if (existingIndex < 0) {
+            return false;
+        }
+
+        int duplicateIndex = employees.indexOf(newObject);
+        if (duplicateIndex >= 0 && duplicateIndex != existingIndex) {
+            Integer existingQuantity = quantities.get(existingIndex);
+            Integer duplicateQuantity = quantities.get(duplicateIndex);
+            Integer mergedQuantity = Integer.valueOf(duplicateQuantity.intValue() + existingQuantity.intValue());
+            quantities.set(duplicateIndex, mergedQuantity);
+            employees.remove(existingIndex);
+            quantities.remove(existingIndex);
+            return true;
+        }
+
+        employees.set(existingIndex, newObject);
+        return true;
+    }
+
+    /**
+     * Видаляє об’єкт працівника з колекції компанії разом із відповідним записом кількості
+     * у паралельному списку {@link #quantities}.
+     *
+     * @param existingObject об’єкт працівника, який потрібно видалити
+     * @return {@code true}, якщо видалення виконано; {@code false}, якщо об’єкт не знайдено або передано null
+     */
+    public boolean delete(Employee existingObject) {
+        if (existingObject == null) {
+            return false;
+        }
+
+        int existingIndex = employees.indexOf(existingObject);
+        if (existingIndex < 0) {
+            return false;
+        }
+
+        employees.remove(existingIndex);
+        quantities.remove(existingIndex);
+        return true;
     }
 
     /**
