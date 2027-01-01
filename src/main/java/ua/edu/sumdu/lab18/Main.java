@@ -6,9 +6,8 @@ import java.util.Scanner;
 
 /**
  * Драйвер-клас для демонстрації роботи класу-контейнера {@link Company}
- * з операціями пошуку, додавання, модифікації ({@link Company#update(Employee, Employee)}),
- * видалення ({@link Company#delete(Employee)}), сортування через лямбда-вирази
- * {@link Comparator} та збереження даних у файлі {@code input.txt}.
+ * з власними винятками {@link InvalidFieldValueException} та {@link ObjectNotFoundException},
+ * їх перехопленням, операціями пошуку, додавання, модифікації, видалення та сортування.
  */
 public class Main {
 
@@ -61,20 +60,14 @@ public class Main {
         scanner.close();
     }
 
-    /**
-     * Виводить інформаційну шапку програми у консоль.
-     */
     private static void printHeader() {
         System.out.println("====================================================");
-        System.out.println("Laboratory Work #17 | Variant 4");
-        System.out.println("Topic: Modification and Deletion in Collections");
+        System.out.println("Laboratory Work #18 | Variant 4");
+        System.out.println("Topic: Custom Exceptions and JUnit Tests");
         System.out.println("Student: Oleksandr Nesterenko, Group IN-41/1");
         System.out.println("====================================================");
     }
 
-    /**
-     * Виводить головне меню програми.
-     */
     private static void printMainMenu() {
         System.out.println("\n=== Main Menu ===");
         System.out.println("1. Search for an employee in Company");
@@ -87,12 +80,6 @@ public class Main {
         System.out.print("Select an option: ");
     }
 
-    /**
-     * Відображає підменю пошуку об’єктів у компанії за критеріями без зміни структури колекції.
-     *
-     * @param scanner об’єкт для зчитування даних із клавіатури
-     * @param company об’єкт компанії-контейнера
-     */
     private static void handleSearchMenu(Scanner scanner, Company company) {
         while (true) {
             System.out.println("\n--- Search Menu ---");
@@ -141,12 +128,6 @@ public class Main {
         }
     }
 
-    /**
-     * Обробляє модифікацію обраного працівника через метод {@link Company#update(Employee, Employee)}.
-     *
-     * @param scanner об’єкт для зчитування даних
-     * @param company об’єкт компанії-контейнера
-     */
     private static void handleUpdateEmployeeMenu(Scanner scanner, Company company) {
         ArrayList<Employee> list = company.getEmployees();
         System.out.println("\n--- Modify Employee ---");
@@ -156,45 +137,40 @@ public class Main {
         }
 
         displayIndexedEmployees(company);
-        int selectedIndex = readEmployeeIndex(scanner, list.size(), "modify");
-        if (selectedIndex < 0) {
-            System.out.println("Modification cancelled. Returning to main menu.");
-            return;
-        }
+        try {
+            int selectedIndex = readEmployeeIndex(scanner, list.size(), "modify");
+            if (selectedIndex < 0) {
+                System.out.println("Modification cancelled. Returning to main menu.");
+                return;
+            }
 
-        Employee existingEmployee = list.get(selectedIndex);
-        System.out.println("\nSelected employee: " + existingEmployee.toString());
+            Employee existingEmployee = list.get(selectedIndex);
+            System.out.println("\nSelected employee: " + existingEmployee.toString());
 
-        Employee updatedEmployee = buildUpdatedEmployee(scanner, existingEmployee);
-        if (updatedEmployee == null) {
-            return;
-        }
+            Employee updatedEmployee = buildUpdatedEmployee(scanner, existingEmployee);
+            if (updatedEmployee == null) {
+                return;
+            }
 
-        int previousPositions = company.getEmployees().size();
-        boolean updated = company.update(existingEmployee, updatedEmployee);
-        if (!updated) {
-            System.out.println("Update failed: employee was not found in the company.");
-            return;
-        }
+            int previousPositions = company.getEmployees().size();
+            company.update(existingEmployee, updatedEmployee);
 
-        if (company.getEmployees().size() < previousPositions) {
-            System.out.println("Employee updated and merged with an identical existing record! "
-                    + "Unique positions: " + company.getEmployees().size()
-                    + " | Total staff: " + company.getTotalStaffCount());
-        } else {
-            System.out.println("Employee updated successfully via Company.update()!");
-            System.out.println("Updated record: [" + updatedEmployee.getClass().getSimpleName() + "] "
-                    + updatedEmployee.toString());
+            if (company.getEmployees().size() < previousPositions) {
+                System.out.println("Employee updated and merged with an identical existing record! "
+                        + "Unique positions: " + company.getEmployees().size()
+                        + " | Total staff: " + company.getTotalStaffCount());
+            } else {
+                System.out.println("Employee updated successfully via Company.update()!");
+                System.out.println("Updated record: [" + updatedEmployee.getClass().getSimpleName() + "] "
+                        + updatedEmployee.toString());
+            }
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Error (ObjectNotFoundException): " + e.getMessage() + " Returning to main menu.");
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Error (InvalidFieldValueException): " + e.getMessage() + " Returning to main menu.");
         }
     }
 
-    /**
-     * Формує новий об’єкт того самого класу з одним зміненим атрибутом і валідацією.
-     *
-     * @param scanner  об’єкт для зчитування даних
-     * @param existing наявний об’єкт працівника
-     * @return новий об’єкт {@link Employee} або {@code null}, якщо операцію скасовано чи введення некоректне
-     */
     private static Employee buildUpdatedEmployee(Scanner scanner, Employee existing) {
         String name = existing.getName();
         String position = existing.getPosition();
@@ -357,19 +333,13 @@ public class Main {
                 }
                 System.out.println("Error: unsupported employee type.");
                 return null;
-            } catch (IllegalArgumentException e) {
-                System.out.println("Validation error: " + e.getMessage() + " Modification cancelled.");
+            } catch (InvalidFieldValueException e) {
+                System.out.println("Error (InvalidFieldValueException): " + e.getMessage() + " Modification cancelled. Returning to main menu.");
                 return null;
             }
         }
     }
 
-    /**
-     * Обробляє видалення обраного працівника з підтвердженням через метод {@link Company#delete(Employee)}.
-     *
-     * @param scanner об’єкт для зчитування даних
-     * @param company об’єкт компанії-контейнера
-     */
     private static void handleDeleteEmployeeMenu(Scanner scanner, Company company) {
         ArrayList<Employee> list = company.getEmployees();
         System.out.println("\n--- Delete Employee ---");
@@ -379,40 +349,35 @@ public class Main {
         }
 
         displayIndexedEmployees(company);
-        int selectedIndex = readEmployeeIndex(scanner, list.size(), "delete");
-        if (selectedIndex < 0) {
-            System.out.println("Deletion cancelled. Returning to main menu.");
-            return;
-        }
+        try {
+            int selectedIndex = readEmployeeIndex(scanner, list.size(), "delete");
+            if (selectedIndex < 0) {
+                System.out.println("Deletion cancelled. Returning to main menu.");
+                return;
+            }
 
-        Employee targetEmployee = list.get(selectedIndex);
-        int targetQuantity = company.getEmployeeQuantity(targetEmployee);
-        System.out.println("\nSelected for deletion: [Qty: " + targetQuantity + "] ["
-                + targetEmployee.getClass().getSimpleName() + "] " + targetEmployee.toString());
+            Employee targetEmployee = list.get(selectedIndex);
+            int targetQuantity = company.getEmployeeQuantity(targetEmployee);
+            System.out.println("\nSelected for deletion: [Qty: " + targetQuantity + "] ["
+                    + targetEmployee.getClass().getSimpleName() + "] " + targetEmployee.toString());
 
-        boolean confirmed = readConfirmation(scanner, "Are you sure you want to delete this employee record? (y/n): ");
-        if (!confirmed) {
-            System.out.println("Deletion cancelled. Record was kept.");
-            return;
-        }
+            boolean confirmed = readConfirmation(scanner, "Are you sure you want to delete this employee record? (y/n): ");
+            if (!confirmed) {
+                System.out.println("Deletion cancelled. Record was kept.");
+                return;
+            }
 
-        boolean deleted = company.delete(targetEmployee);
-        if (deleted) {
+            company.delete(targetEmployee);
             System.out.println("Employee deleted successfully via Company.delete()! "
                     + "Unique positions: " + company.getEmployees().size()
                     + " | Total staff: " + company.getTotalStaffCount());
-        } else {
-            System.out.println("Deletion failed: employee was not found in the company.");
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Error (ObjectNotFoundException): " + e.getMessage() + " Returning to main menu.");
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Error (InvalidFieldValueException): " + e.getMessage() + " Returning to main menu.");
         }
     }
 
-    /**
-     * Відображає підменю вибору критерію сортування з використанням
-     * лямбда-виразів для реалізації інтерфейсу {@link Comparator}.
-     *
-     * @param scanner об’єкт для зчитування даних із клавіатури
-     * @param company об’єкт компанії-контейнера
-     */
     private static void handleSortMenu(Scanner scanner, Company company) {
         while (true) {
             System.out.println("\n--- Sort Menu ---");
@@ -463,11 +428,6 @@ public class Main {
         }
     }
 
-    /**
-     * Виводить пронумерований список усіх працівників для вибору під час модифікації або видалення.
-     *
-     * @param company об’єкт компанії-контейнера
-     */
     private static void displayIndexedEmployees(Company company) {
         ArrayList<Employee> list = company.getEmployees();
         ArrayList<Integer> counts = company.getQuantities();
@@ -478,13 +438,6 @@ public class Main {
         }
     }
 
-    /**
-     * Виводить результати пошуку у консоль із зазначенням кількості для кожної позиції.
-     *
-     * @param company             об’єкт компанії
-     * @param results             список знайдених об’єктів
-     * @param criteriaDescription опис критерію пошуку
-     */
     private static void displaySearchResults(Company company, ArrayList<Employee> results, String criteriaDescription) {
         System.out.println("\n=== Search Results (" + criteriaDescription + ") ===");
         if (results.isEmpty()) {
@@ -500,13 +453,6 @@ public class Main {
         }
     }
 
-    /**
-     * Відображає підменю додавання працівника конкретного підкласу до компанії через
-     * {@link Company#addNewEmployee(Employee, int)}.
-     *
-     * @param scanner об’єкт для зчитування даних
-     * @param company об’єкт компанії-контейнера
-     */
     private static void handleAddEmployeeMenu(Scanner scanner, Company company) {
         while (true) {
             System.out.println("\n--- Select Employee Type to Add ---");
@@ -548,18 +494,13 @@ public class Main {
                         + " | Unique positions: " + company.getEmployees().size()
                         + " | Total staff: " + company.getTotalStaffCount());
                 return;
-            } catch (IllegalArgumentException e) {
-                System.out.println("Validation error: " + e.getMessage() + " Operation cancelled.");
+            } catch (InvalidFieldValueException e) {
+                System.out.println("Error (InvalidFieldValueException): " + e.getMessage() + " Operation cancelled. Returning to main menu.");
                 return;
             }
         }
     }
 
-    /**
-     * Виводить атрибути об’єкта {@link Company} та повний список працівників у початковому порядку.
-     *
-     * @param company об’єкт компанії-контейнера
-     */
     private static void displayCompanyAndEmployees(Company company) {
         System.out.println("\n=== Company Information ===");
         System.out.println(company.toString());
@@ -581,14 +522,6 @@ public class Main {
         }
     }
 
-    /**
-     * Отримує відсортовану копію списку працівників за обраним {@link Comparator}
-     * та виводить її у консоль.
-     *
-     * @param company             об’єкт компанії-контейнера
-     * @param comparator          компаратор, реалізований лямбда-виразом
-     * @param criteriaDescription текстовий опис обраного критерію
-     */
     private static void displaySortedEmployees(Company company, Comparator<Employee> comparator, String criteriaDescription) {
         ArrayList<Employee> sortedEmployees = company.getSortedEmployees(comparator);
 
@@ -705,18 +638,24 @@ public class Main {
         }
     }
 
+    /**
+     * Зчитує порядковий номер працівника у списку.
+     *
+     * @param scanner    об’єкт для зчитування даних
+     * @param maxSize    розмір поточного списку працівників
+     * @param actionName назва операції (для повідомлення користувачу)
+     * @return індекс у колекції (0..maxSize-1) або -1, якщо введено 0 для скасування
+     * @throws ObjectNotFoundException якщо введено номер поза межами списку
+     */
     private static int readEmployeeIndex(Scanner scanner, int maxSize, String actionName) {
-        while (true) {
-            int choice = readInt(scanner, "Enter employee number to " + actionName + " (1-" + maxSize + ", or 0 to cancel): ");
-            if (choice == 0) {
-                return -1;
-            }
-            if (choice >= 1 && choice <= maxSize) {
-                return choice - 1;
-            }
-            System.out.println("Error: employee with number " + choice + " was not found. Enter a number from 1 to "
-                    + maxSize + " (or 0 to cancel).");
+        int choice = readInt(scanner, "Enter employee number to " + actionName + " (1-" + maxSize + ", or 0 to cancel): ");
+        if (choice == 0) {
+            return -1;
         }
+        if (choice >= 1 && choice <= maxSize) {
+            return choice - 1;
+        }
+        throw new ObjectNotFoundException("Employee with number " + choice + " was not found.");
     }
 
     private static boolean readConfirmation(Scanner scanner, String prompt) {

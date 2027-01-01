@@ -24,7 +24,7 @@ public abstract class Employee implements Comparable<Employee> {
      * @param email           електронна пошта
      * @param salary          місячна заробітна плата
      * @param experienceYears стаж роботи у роках
-     * @throws IllegalArgumentException якщо хоча б один із параметрів має некоректне значення
+     * @throws InvalidFieldValueException якщо хоча б один із параметрів має некоректне значення
      */
     public Employee(String name, String position, Department department, String email, double salary, int experienceYears) {
         this.classType = getClass().getSimpleName();
@@ -37,7 +37,7 @@ public abstract class Employee implements Comparable<Employee> {
     }
 
     /**
-     * Повертає назву конкретного класу в ієрархії для серіалізації та відновлення з JSON.
+     * Повертає назву конкретного класу в ієрархії для серіалізації та відновлення з файлів.
      *
      * @return назва класу об’єкта
      */
@@ -58,11 +58,11 @@ public abstract class Employee implements Comparable<Employee> {
      * Встановлює повне ім’я працівника.
      *
      * @param name повне ім’я
-     * @throws IllegalArgumentException якщо ім’я порожнє або дорівнює null
+     * @throws InvalidFieldValueException якщо ім’я порожнє або дорівнює null
      */
     public void setName(String name) {
         if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Name cannot be null or empty.");
+            throw new InvalidFieldValueException("Name cannot be null or empty.");
         }
         this.name = name.trim();
     }
@@ -80,11 +80,11 @@ public abstract class Employee implements Comparable<Employee> {
      * Встановлює посаду працівника.
      *
      * @param position посада
-     * @throws IllegalArgumentException якщо посада порожня або дорівнює null
+     * @throws InvalidFieldValueException якщо посада порожня або дорівнює null
      */
     public void setPosition(String position) {
         if (position == null || position.trim().isEmpty()) {
-            throw new IllegalArgumentException("Position cannot be null or empty.");
+            throw new InvalidFieldValueException("Position cannot be null or empty.");
         }
         this.position = position.trim();
     }
@@ -102,11 +102,11 @@ public abstract class Employee implements Comparable<Employee> {
      * Встановлює відділ працівника.
      *
      * @param department відділ компанії
-     * @throws IllegalArgumentException якщо відділ дорівнює null
+     * @throws InvalidFieldValueException якщо відділ дорівнює null
      */
     public void setDepartment(Department department) {
         if (department == null) {
-            throw new IllegalArgumentException("Department cannot be null.");
+            throw new InvalidFieldValueException("Department cannot be null.");
         }
         this.department = department;
     }
@@ -124,11 +124,11 @@ public abstract class Employee implements Comparable<Employee> {
      * Встановлює електронну пошту працівника.
      *
      * @param email електронна пошта
-     * @throws IllegalArgumentException якщо пошта порожня, дорівнює null або має некоректний формат
+     * @throws InvalidFieldValueException якщо пошта порожня, дорівнює null або має некоректний формат
      */
     public void setEmail(String email) {
         if (email == null || email.trim().isEmpty() || !email.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
-            throw new IllegalArgumentException("Invalid email format.");
+            throw new InvalidFieldValueException("Invalid email format.");
         }
         this.email = email.trim();
     }
@@ -146,11 +146,11 @@ public abstract class Employee implements Comparable<Employee> {
      * Встановлює місячну заробітну плату працівника.
      *
      * @param salary заробітна плата
-     * @throws IllegalArgumentException якщо заробітна плата від’ємна або не є коректним числом
+     * @throws InvalidFieldValueException якщо заробітна плата від’ємна або не є коректним числом
      */
     public void setSalary(double salary) {
         if (Double.isNaN(salary) || Double.isInfinite(salary) || salary < 0) {
-            throw new IllegalArgumentException("Salary cannot be negative.");
+            throw new InvalidFieldValueException("Salary cannot be negative.");
         }
         this.salary = salary;
     }
@@ -168,11 +168,11 @@ public abstract class Employee implements Comparable<Employee> {
      * Встановлює стаж роботи у роках.
      *
      * @param experienceYears стаж роботи
-     * @throws IllegalArgumentException якщо стаж менший за 0 або більший за 70 років
+     * @throws InvalidFieldValueException якщо стаж менший за 0 або більший за 70 років
      */
     public void setExperienceYears(int experienceYears) {
         if (experienceYears < 0 || experienceYears > 70) {
-            throw new IllegalArgumentException("Experience years must be between 0 and 70.");
+            throw new InvalidFieldValueException("Experience years must be between 0 and 70.");
         }
         this.experienceYears = experienceYears;
     }
@@ -268,7 +268,7 @@ public abstract class Employee implements Comparable<Employee> {
     }
 
     /**
-     * Порівнює поточний об’єкт працівника з іншим об’єктом на рівність.
+     * Порівнює поточний об’єкт працівника з іншим об’єктом на рівність за предметними полями.
      *
      * @param o об’єкт для порівняння
      * @return true, якщо об’єкти мають однакові значення полів
@@ -292,7 +292,7 @@ public abstract class Employee implements Comparable<Employee> {
     }
 
     /**
-     * Обчислює хеш-код об’єкта на основі значень його полів.
+     * Обчислює хеш-код об’єкта на основі предметних полів.
      *
      * @return хеш-код об’єкта
      */

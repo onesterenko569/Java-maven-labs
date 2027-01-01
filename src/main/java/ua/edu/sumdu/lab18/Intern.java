@@ -10,9 +10,9 @@ public class Intern extends Employee {
     private int mentorshipDurationWeeks;
 
     /**
-     * Створює об'єкт стажера із заданими параметрами та валідацією.
+     * Створює об’єкт стажера із заданими параметрами та валідацією.
      *
-     * @param name                    повне ім'я стажера
+     * @param name                    повне ім’я стажера
      * @param position                напрям стажування (посада)
      * @param department              відділ компанії
      * @param email                   електронна пошта
@@ -20,7 +20,7 @@ public class Intern extends Employee {
      * @param experienceYears         попередній досвід у роках
      * @param universityName          назва закладу вищої освіти
      * @param mentorshipDurationWeeks тривалість стажування в тижнях (від 1 до 52)
-     * @throws IllegalArgumentException якщо будь-який із параметрів є некоректним
+     * @throws InvalidFieldValueException якщо будь-який із параметрів є некоректним
      */
     public Intern(
             String name,
@@ -37,65 +37,33 @@ public class Intern extends Employee {
         setMentorshipDurationWeeks(mentorshipDurationWeeks);
     }
 
-    /**
-     * Повертає назву закладу вищої освіти стажера.
-     *
-     * @return назва університету
-     */
     public String getUniversityName() {
         return universityName;
     }
 
-    /**
-     * Встановлює назву закладу вищої освіти стажера.
-     *
-     * @param universityName назва університету
-     * @throws IllegalArgumentException якщо назва порожня або дорівнює null
-     */
     public void setUniversityName(String universityName) {
         if (universityName == null || universityName.trim().isEmpty()) {
-            throw new IllegalArgumentException("University name cannot be null or empty.");
+            throw new InvalidFieldValueException("University name cannot be null or empty.");
         }
         this.universityName = universityName.trim();
     }
 
-    /**
-     * Повертає тривалість стажування в тижнях.
-     *
-     * @return тривалість стажування
-     */
     public int getMentorshipDurationWeeks() {
         return mentorshipDurationWeeks;
     }
 
-    /**
-     * Встановлює тривалість стажування в тижнях.
-     *
-     * @param mentorshipDurationWeeks тривалість стажування
-     * @throws IllegalArgumentException якщо тривалість менша за 1 або більша за 52 тижні
-     */
     public void setMentorshipDurationWeeks(int mentorshipDurationWeeks) {
         if (mentorshipDurationWeeks < 1 || mentorshipDurationWeeks > 52) {
-            throw new IllegalArgumentException("Mentorship duration must be between 1 and 52 weeks.");
+            throw new InvalidFieldValueException("Mentorship duration must be between 1 and 52 weeks.");
         }
         this.mentorshipDurationWeeks = mentorshipDurationWeeks;
     }
 
-    /**
-     * Обчислює сумарну виплату за період стажування пропорційно до кількості тижнів.
-     *
-     * @return загальна компенсація за період стажування
-     */
     @Override
     public double calculateTotalCompensation() {
         return getSalary() * (mentorshipDurationWeeks / 4.0);
     }
 
-    /**
-     * Повертає рядкове подання об'єкта стажера.
-     *
-     * @return рядок з інформацією про стажера
-     */
     @Override
     public String toString() {
         return "Intern{" +
@@ -111,12 +79,6 @@ public class Intern extends Employee {
                 '}';
     }
 
-    /**
-     * Порівнює поточний об'єкт стажера з іншим об'єктом на рівність.
-     *
-     * @param o об'єкт для порівняння
-     * @return true, якщо об'єкти рівні
-     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -133,11 +95,6 @@ public class Intern extends Employee {
                 && Objects.equals(universityName, intern.universityName);
     }
 
-    /**
-     * Обчислює хеш-код об'єкта стажера.
-     *
-     * @return хеш-код об'єкта
-     */
     @Override
     public int hashCode() {
         return Objects.hash(super.hashCode(), universityName, mentorshipDurationWeeks);
