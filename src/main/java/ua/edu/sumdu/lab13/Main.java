@@ -5,14 +5,15 @@ import java.util.Scanner;
 
 /**
  * Драйвер-клас для демонстрації роботи класу-контейнера {@link Company}
- * з агрегацією колекції працівників, обліком кількості через {@link Integer},
- * пошуком за критеріями та зчитуванням/збереженням у файлі {@code input.txt}.
+ * з абстрактним базовим класом {@link Employee}, інтерфейсом {@link Comparable},
+ * сортуванням колекції через {@link java.util.Collections#sort(java.util.List)}
+ * та обробкою даних у файлі {@code input.txt}.
  */
 public class Main {
 
     /**
      * Точка входу в програму. Завантажує об’єкт {@link Company} та його працівників із {@code input.txt},
-     * обробляє команди меню та зберігає актуальний стан під час завершення роботи.
+     * обробляє команди меню (включно із сортуванням) та зберігає актуальний стан під час завершення роботи.
      *
      * @param args аргументи командного рядка
      */
@@ -38,12 +39,15 @@ public class Main {
                     displayCompanyAndEmployees(company);
                     break;
                 case "4":
+                    displaySortedEmployees(company);
+                    break;
+                case "5":
                     Company.saveToTextFile(company, Company.DEFAULT_FILE_NAME);
                     running = false;
                     System.out.println("Exiting program. Goodbye!");
                     break;
                 default:
-                    System.out.println("Error: invalid menu option. Please enter 1, 2, 3, or 4.");
+                    System.out.println("Error: invalid menu option. Please enter 1, 2, 3, 4, or 5.");
             }
         }
 
@@ -55,8 +59,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("====================================================");
-        System.out.println("Practical Work #11 | Variant 4");
-        System.out.println("Topic: Collections, Aggregation, and Wrapper Classes");
+        System.out.println("Practical Work #13 | Variant 4");
+        System.out.println("Topic: Abstract Classes, Interfaces, and Comparable");
         System.out.println("Student: Oleksandr Nesterenko, Group IN-41/1");
         System.out.println("====================================================");
     }
@@ -69,7 +73,8 @@ public class Main {
         System.out.println("1. Search for an employee in Company");
         System.out.println("2. Add a new employee to Company (with quantity)");
         System.out.println("3. Display Company information and all employees");
-        System.out.println("4. Exit the program (save to input.txt)");
+        System.out.println("4. Display sorted information about all employees");
+        System.out.println("5. Exit the program (save to input.txt)");
         System.out.print("Select an option: ");
     }
 
@@ -150,7 +155,8 @@ public class Main {
     }
 
     /**
-     * Відображає підменю додавання працівника з кількістю до компанії через {@link Company#addNewEmployee(Employee, int)}.
+     * Відображає підменю додавання працівника конкретного підкласу до компанії через
+     * {@link Company#addNewEmployee(Employee, int)}.
      *
      * @param scanner об’єкт для зчитування даних
      * @param company об’єкт компанії-контейнера
@@ -158,11 +164,10 @@ public class Main {
     private static void handleAddEmployeeMenu(Scanner scanner, Company company) {
         while (true) {
             System.out.println("\n--- Select Employee Type to Add ---");
-            System.out.println("1. Base Employee (Employee)");
-            System.out.println("2. Contract Employee (ContractEmployee)");
-            System.out.println("3. Full-Time Employee (FullTimeEmployee)");
-            System.out.println("4. Manager (Manager)");
-            System.out.println("5. Intern (Intern)");
+            System.out.println("1. Contract Employee (ContractEmployee)");
+            System.out.println("2. Full-Time Employee (FullTimeEmployee)");
+            System.out.println("3. Manager (Manager)");
+            System.out.println("4. Intern (Intern)");
             System.out.println("0. Return to main menu");
             System.out.print("Select employee type: ");
 
@@ -171,25 +176,22 @@ public class Main {
                 Employee newEmployee = null;
                 switch (typeChoice) {
                     case "1":
-                        newEmployee = createBaseEmployee(scanner);
-                        break;
-                    case "2":
                         newEmployee = createContractEmployee(scanner);
                         break;
-                    case "3":
+                    case "2":
                         newEmployee = createFullTimeEmployee(scanner);
                         break;
-                    case "4":
+                    case "3":
                         newEmployee = createManager(scanner);
                         break;
-                    case "5":
+                    case "4":
                         newEmployee = createIntern(scanner);
                         break;
                     case "0":
                         System.out.println("Returning to main menu.");
                         return;
                     default:
-                        System.out.println("Error: invalid option. Please enter a number from 0 to 5.");
+                        System.out.println("Error: invalid option. Please enter a number from 0 to 4.");
                         continue;
                 }
 
@@ -208,7 +210,7 @@ public class Main {
     }
 
     /**
-     * Виводить атрибути об’єкта {@link Company} та повний список працівників із кількістю.
+     * Виводить атрибути об’єкта {@link Company} та повний список працівників у початковому порядку.
      *
      * @param company об’єкт компанії-контейнера
      */
@@ -219,7 +221,7 @@ public class Main {
         ArrayList<Employee> list = company.getEmployees();
         ArrayList<Integer> counts = company.getQuantities();
 
-        System.out.println("\n=== Employees in Company (Aggregation & Wrapper Quantities) ===");
+        System.out.println("\n=== Employees in Company (Original Order) ===");
         if (list.isEmpty()) {
             System.out.println("The company has no employees.");
             return;
@@ -233,15 +235,28 @@ public class Main {
         }
     }
 
-    private static Employee createBaseEmployee(Scanner scanner) {
-        System.out.println("\n--- Base Employee Data ---");
-        String name = readNonEmptyString(scanner, "Enter full name: ");
-        String position = readNonEmptyString(scanner, "Enter position: ");
-        Department department = readDepartment(scanner);
-        String email = readNonEmptyString(scanner, "Enter email: ");
-        double salary = readDouble(scanner, "Enter monthly salary: ");
-        int experience = readInt(scanner, "Enter experience (years): ");
-        return new Employee(name, position, department, email, salary, experience);
+    /**
+     * Отримує відсортовану копію списку працівників через {@link Comparable} та виводить її у консоль.
+     *
+     * @param company об’єкт компанії-контейнера
+     */
+    private static void displaySortedEmployees(Company company) {
+        ArrayList<Employee> sortedEmployees = company.getSortedEmployees();
+
+        System.out.println("\n=== Sorted Employees (by name, via Comparable) ===");
+        if (sortedEmployees.isEmpty()) {
+            System.out.println("The company has no employees to sort.");
+            return;
+        }
+
+        System.out.println("Unique positions: " + sortedEmployees.size()
+                + " | Total staff: " + company.getTotalStaffCount());
+        for (int i = 0; i < sortedEmployees.size(); i++) {
+            Employee current = sortedEmployees.get(i);
+            int quantity = company.getEmployeeQuantity(current);
+            System.out.println((i + 1) + ". [Qty: " + quantity + "] [" + current.getClass().getSimpleName() + "] " + current.toString());
+            System.out.println("   Total compensation per person: " + current.calculateTotalCompensation());
+        }
     }
 
     private static Employee createContractEmployee(Scanner scanner) {
@@ -301,30 +316,27 @@ public class Main {
     private static String readEmployeeTypeName(Scanner scanner) {
         while (true) {
             System.out.println("Available employee types:");
-            System.out.println("  1. Base Employee (Employee)");
-            System.out.println("  2. Contract Employee (ContractEmployee)");
-            System.out.println("  3. Full-Time Employee (FullTimeEmployee)");
-            System.out.println("  4. Manager (Manager)");
-            System.out.println("  5. Intern (Intern)");
+            System.out.println("  1. Contract Employee (ContractEmployee)");
+            System.out.println("  2. Full-Time Employee (FullTimeEmployee)");
+            System.out.println("  3. Manager (Manager)");
+            System.out.println("  4. Intern (Intern)");
             System.out.println("  0. Cancel");
-            System.out.print("Select employee type (0-5): ");
+            System.out.print("Select employee type (0-4): ");
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
                 case "1":
-                    return "Employee";
-                case "2":
                     return "ContractEmployee";
-                case "3":
+                case "2":
                     return "FullTimeEmployee";
-                case "4":
+                case "3":
                     return "Manager";
-                case "5":
+                case "4":
                     return "Intern";
                 case "0":
                     return null;
                 default:
-                    System.out.println("Error: invalid option. Please enter a number from 0 to 5.");
+                    System.out.println("Error: invalid option. Please enter a number from 0 to 4.");
             }
         }
     }

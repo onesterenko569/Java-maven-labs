@@ -1,13 +1,20 @@
 package ua.edu.sumdu.lab13;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 
 /**
  * Клас-контейнер предметної області, що описує компанію,
- * реалізує агрегацію колекції працівників {@link ArrayList}
- * та облік їх кількості за допомогою класу-обгортки {@link Integer}.
+ * реалізує агрегацію колекції працівників {@link ArrayList},
+ * облік їх кількості за допомогою класу-обгортки {@link Integer}
+ * та сортування об’єктів через {@link Comparable}.
  */
 public class Company {
 
@@ -123,10 +130,23 @@ public class Company {
     }
 
     /**
+     * Повертає новий список працівників, відсортований за природним порядком
+     * ({@link Employee#compareTo(Employee)}), не змінюючи вихідну колекцію {@link #employees}
+     * та її відповідність до паралельного списку кількостей {@link #quantities}.
+     *
+     * @return відсортована копія списку працівників
+     */
+    public ArrayList<Employee> getSortedEmployees() {
+        ArrayList<Employee> sortedEmployees = new ArrayList<Employee>(employees);
+        Collections.sort(sortedEmployees);
+        return sortedEmployees;
+    }
+
+    /**
      * Додає працівника із вказаною кількістю до колекції компанії.
      * Якщо ідентичний об’єкт уже наявний у колекції, збільшує його поточну кількість.
      *
-     * @param emp      об’єкт працівника ієрархії {@link Employee}
+     * @param emp      об’єкт конкретного підкласу {@link Employee}
      * @param quantity кількість працівників для додавання (має бути більшою за 0)
      * @throws IllegalArgumentException якщо працівник дорівнює null або кількість менша за 1
      */
@@ -353,7 +373,7 @@ public class Company {
     }
 
     /**
-     * Розбирає рядок текстового файлу, створює відповідний об’єкт ієрархії
+     * Розбирає рядок текстового файлу, створює відповідний об’єкт конкретного підкласу ієрархії
      * та додає його до компанії методом {@link #addNewEmployee(Employee, int)}.
      *
      * @param company об’єкт компанії
@@ -361,18 +381,8 @@ public class Company {
      */
     private static void parseAndAddEmployeeLine(Company company, String[] parts) {
         String type = parts[0].trim();
-        if ("Employee".equals(type) && parts.length == 8) {
-            Employee emp = new Employee(
-                    parts[1].trim(),
-                    parts[2].trim(),
-                    Department.valueOf(parts[3].trim()),
-                    parts[4].trim(),
-                    Double.parseDouble(parts[5].trim()),
-                    Integer.parseInt(parts[6].trim())
-            );
-            int quantity = Integer.parseInt(parts[7].trim());
-            company.addNewEmployee(emp, quantity);
-            return;
+        if ("Employee".equals(type)) {
+            throw new IllegalArgumentException("Base class 'Employee' is abstract and cannot be instantiated.");
         }
         if ("ContractEmployee".equals(type) && parts.length == 10) {
             Employee emp = new ContractEmployee(

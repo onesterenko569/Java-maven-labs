@@ -3,9 +3,10 @@ package ua.edu.sumdu.lab13;
 import java.util.Objects;
 
 /**
- * Базовий клас предметної області, що описує працівника компанії.
+ * Абстрактний базовий клас предметної області, що описує працівника компанії
+ * та реалізує природне сортування за ПІБ через інтерфейс {@link Comparable}.
  */
-public class Employee {
+public abstract class Employee implements Comparable<Employee> {
     private String classType;
     private String name;
     private String position;
@@ -15,9 +16,9 @@ public class Employee {
     private int experienceYears;
 
     /**
-     * Створює новий об'єкт працівника із заданими параметрами та виконує їх валідацію.
+     * Створює новий об’єкт працівника із заданими параметрами та виконує їх валідацію.
      *
-     * @param name            повне ім'я працівника
+     * @param name            повне ім’я працівника
      * @param position        посада
      * @param department      відділ компанії
      * @param email           електронна пошта
@@ -38,26 +39,26 @@ public class Employee {
     /**
      * Повертає назву конкретного класу в ієрархії для серіалізації та відновлення з JSON.
      *
-     * @return назва класу об'єкта
+     * @return назва класу об’єкта
      */
     public String getClassType() {
         return classType;
     }
 
     /**
-     * Повертає повне ім'я працівника.
+     * Повертає повне ім’я працівника.
      *
-     * @return повне ім'я
+     * @return повне ім’я
      */
     public String getName() {
         return name;
     }
 
     /**
-     * Встановлює повне ім'я працівника.
+     * Встановлює повне ім’я працівника.
      *
-     * @param name повне ім'я
-     * @throws IllegalArgumentException якщо ім'я порожнє або дорівнює null
+     * @param name повне ім’я
+     * @throws IllegalArgumentException якщо ім’я порожнє або дорівнює null
      */
     public void setName(String name) {
         if (name == null || name.trim().isEmpty()) {
@@ -145,7 +146,7 @@ public class Employee {
      * Встановлює місячну заробітну плату працівника.
      *
      * @param salary заробітна плата
-     * @throws IllegalArgumentException якщо заробітна плата від'ємна або не є коректним числом
+     * @throws IllegalArgumentException якщо заробітна плата від’ємна або не є коректним числом
      */
     public void setSalary(double salary) {
         if (Double.isNaN(salary) || Double.isInfinite(salary) || salary < 0) {
@@ -187,7 +188,69 @@ public class Employee {
     }
 
     /**
-     * Повертає рядкове подання базового об'єкта працівника.
+     * Порівнює поточного працівника з іншим за повним ім’ям ({@code name}) без урахування регістру.
+     * За однакових імен застосовує послідовні додаткові критерії для однозначного й стабільного порядку.
+     *
+     * @param other інший об’єкт працівника для порівняння
+     * @return від’ємне число, нуль або додатне число відповідно до порядку сортування
+     * @throws NullPointerException якщо переданий об’єкт дорівнює null
+     */
+    @Override
+    public int compareTo(Employee other) {
+        if (other == null) {
+            throw new NullPointerException("Cannot compare Employee with null.");
+        }
+
+        int nameIgnoreCaseComparison = this.name.compareToIgnoreCase(other.name);
+        if (nameIgnoreCaseComparison != 0) {
+            return nameIgnoreCaseComparison;
+        }
+
+        int nameExactComparison = this.name.compareTo(other.name);
+        if (nameExactComparison != 0) {
+            return nameExactComparison;
+        }
+
+        int positionIgnoreCaseComparison = this.position.compareToIgnoreCase(other.position);
+        if (positionIgnoreCaseComparison != 0) {
+            return positionIgnoreCaseComparison;
+        }
+
+        int positionExactComparison = this.position.compareTo(other.position);
+        if (positionExactComparison != 0) {
+            return positionExactComparison;
+        }
+
+        int departmentComparison = this.department.name().compareTo(other.department.name());
+        if (departmentComparison != 0) {
+            return departmentComparison;
+        }
+
+        int emailIgnoreCaseComparison = this.email.compareToIgnoreCase(other.email);
+        if (emailIgnoreCaseComparison != 0) {
+            return emailIgnoreCaseComparison;
+        }
+
+        int emailExactComparison = this.email.compareTo(other.email);
+        if (emailExactComparison != 0) {
+            return emailExactComparison;
+        }
+
+        int salaryComparison = Double.compare(this.salary, other.salary);
+        if (salaryComparison != 0) {
+            return salaryComparison;
+        }
+
+        int experienceComparison = Integer.compare(this.experienceYears, other.experienceYears);
+        if (experienceComparison != 0) {
+            return experienceComparison;
+        }
+
+        return this.getClass().getSimpleName().compareTo(other.getClass().getSimpleName());
+    }
+
+    /**
+     * Повертає рядкове подання базового об’єкта працівника.
      *
      * @return рядок з інформацією про працівника
      */
@@ -205,10 +268,10 @@ public class Employee {
     }
 
     /**
-     * Порівнює поточний об'єкт працівника з іншим об'єктом на рівність.
+     * Порівнює поточний об’єкт працівника з іншим об’єктом на рівність.
      *
-     * @param o об'єкт для порівняння
-     * @return true, якщо об'єкти мають однакові значення полів
+     * @param o об’єкт для порівняння
+     * @return true, якщо об’єкти мають однакові значення полів
      */
     @Override
     public boolean equals(Object o) {
@@ -229,9 +292,9 @@ public class Employee {
     }
 
     /**
-     * Обчислює хеш-код об'єкта на основі значень його полів.
+     * Обчислює хеш-код об’єкта на основі значень його полів.
      *
-     * @return хеш-код об'єкта
+     * @return хеш-код об’єкта
      */
     @Override
     public int hashCode() {
