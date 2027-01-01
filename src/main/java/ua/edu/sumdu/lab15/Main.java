@@ -6,8 +6,8 @@ import java.util.Scanner;
 
 /**
  * Драйвер-клас для демонстрації роботи класу-контейнера {@link Company}
- * з абстрактним базовим класом {@link Employee}, анонімними внутрішніми класами,
- * що реалізують {@link Comparator}, сортуванням колекції через
+ * з абстрактним базовим класом {@link Employee}, лямбда-виразами для
+ * реалізації {@link Comparator}, сортуванням колекції через
  * {@link java.util.Collections#sort(java.util.List, Comparator)}
  * та обробкою даних у файлі {@code input.txt}.
  */
@@ -62,8 +62,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("====================================================");
-        System.out.println("Practical Work #14 | Variant 4");
-        System.out.println("Topic: Inner Classes and Interface Comparator");
+        System.out.println("Practical Work #15 | Variant 4");
+        System.out.println("Topic: Lambda Expressions (Comparator)");
         System.out.println("Student: Oleksandr Nesterenko, Group IN-41/1");
         System.out.println("====================================================");
     }
@@ -137,7 +137,7 @@ public class Main {
 
     /**
      * Відображає підменю вибору критерію сортування з використанням
-     * анонімних внутрішніх класів, що реалізують {@link Comparator}.
+     * лямбда-виразів для реалізації інтерфейсу {@link Comparator}.
      *
      * @param scanner об’єкт для зчитування даних із клавіатури
      * @param company об’єкт компанії-контейнера
@@ -154,41 +154,32 @@ public class Main {
             String sortChoice = scanner.nextLine().trim();
             switch (sortChoice) {
                 case "1":
-                    Comparator<Employee> bySalaryComparator = new Comparator<Employee>() {
-                        @Override
-                        public int compare(Employee o1, Employee o2) {
-                            int result = Double.compare(o1.getSalary(), o2.getSalary());
-                            if (result != 0) {
-                                return result;
-                            }
-                            return o1.compareTo(o2);
+                    Comparator<Employee> bySalaryComparator = (o1, o2) -> {
+                        int result = Double.compare(o1.getSalary(), o2.getSalary());
+                        if (result != 0) {
+                            return result;
                         }
+                        return o1.compareTo(o2);
                     };
                     displaySortedEmployees(company, bySalaryComparator, "monthly salary, ascending");
                     break;
                 case "2":
-                    Comparator<Employee> byExperienceDescComparator = new Comparator<Employee>() {
-                        @Override
-                        public int compare(Employee o1, Employee o2) {
-                            int result = Integer.compare(o2.getExperienceYears(), o1.getExperienceYears());
-                            if (result != 0) {
-                                return result;
-                            }
-                            return o1.compareTo(o2);
+                    Comparator<Employee> byExperienceDescComparator = (o1, o2) -> {
+                        int result = Integer.compare(o2.getExperienceYears(), o1.getExperienceYears());
+                        if (result != 0) {
+                            return result;
                         }
+                        return o1.compareTo(o2);
                     };
                     displaySortedEmployees(company, byExperienceDescComparator, "experience in years, descending");
                     break;
                 case "3":
-                    Comparator<Employee> byTotalCompensationComparator = new Comparator<Employee>() {
-                        @Override
-                        public int compare(Employee o1, Employee o2) {
-                            int result = Double.compare(o1.calculateTotalCompensation(), o2.calculateTotalCompensation());
-                            if (result != 0) {
-                                return result;
-                            }
-                            return o1.compareTo(o2);
+                    Comparator<Employee> byTotalCompensationComparator = (o1, o2) -> {
+                        int result = Double.compare(o1.calculateTotalCompensation(), o2.calculateTotalCompensation());
+                        if (result != 0) {
+                            return result;
                         }
+                        return o1.compareTo(o2);
                     };
                     displaySortedEmployees(company, byTotalCompensationComparator, "total annual compensation, ascending");
                     break;
@@ -309,7 +300,7 @@ public class Main {
      * та виводить її у консоль.
      *
      * @param company             об’єкт компанії-контейнера
-     * @param comparator          анонімний компаратор для сортування
+     * @param comparator          компаратор, реалізований лямбда-виразом
      * @param criteriaDescription текстовий опис обраного критерію
      */
     private static void displaySortedEmployees(Company company, Comparator<Employee> comparator, String criteriaDescription) {
