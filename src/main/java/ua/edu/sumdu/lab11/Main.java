@@ -1,23 +1,46 @@
 package ua.edu.sumdu.lab11;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
  * Драйвер-клас для демонстрації роботи класу-контейнера {@link Company}
  * з агрегацією колекції працівників, обліком кількості через {@link Integer},
- * пошуком за критеріями та зчитуванням/збереженням у файлі {@code input.txt}.
+ * пошуком за критеріями, роботою з {@code input.txt} та збереженням створених об’єктів
+ * у базі даних PostgreSQL через JDBC ({@link DatabaseManager}).
  */
 public class Main {
 
     /**
-     * Точка входу в програму. Завантажує об’єкт {@link Company} та його працівників із {@code input.txt},
+     * Точка входу в програму. Зчитує шлях до конфігураційного файлу БД із {@code args},
+     * ініціалізує {@link DatabaseManager}, завантажує {@link Company} з {@code input.txt},
      * обробляє команди меню та зберігає актуальний стан під час завершення роботи.
      *
-     * @param args аргументи командного рядка
+     * @param args аргументи командного рядка ({@code args[0]} — шлях до {@code db.properties})
      */
     public static void main(String[] args) {
         printHeader();
+
+        if (args.length < 1 || args[0].trim().isEmpty()) {
+            System.out.println("Error: path to database configuration file was not provided.");
+            System.out.println("Usage: java ua.edu.sumdu.lab11.Main db.properties");
+            return;
+        }
+
+        String configPath = args[0].trim();
+        DatabaseManager databaseManager;
+        try {
+            databaseManager = new DatabaseManager(configPath);
+        } catch (IOException e) {
+            System.out.println("Error reading database configuration file '" + configPath + "': " + e.getMessage());
+            return;
+        } catch (IllegalArgumentException e) {
+            System.out.println("Configuration error: " + e.getMessage());
+            return;
+        }
+
+        databaseManager.testConnection();
 
         Company company = Company.loadFromTextFile(Company.DEFAULT_FILE_NAME);
         Scanner scanner = new Scanner(System.in);
@@ -32,7 +55,7 @@ public class Main {
                     handleSearchMenu(scanner, company);
                     break;
                 case "2":
-                    handleAddEmployeeMenu(scanner, company);
+                    handleAddEmployeeMenu(scanner, company, databaseManager);
                     break;
                 case "3":
                     displayCompanyAndEmployees(company);
@@ -55,8 +78,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("====================================================");
-        System.out.println("Practical Work #11 | Variant 4");
-        System.out.println("Topic: Collections, Aggregation, and Wrapper Classes");
+        System.out.println("Practical Work #12 | Variant 4");
+        System.out.println("Topic: Database Persistence (JDBC)");
         System.out.println("Student: Oleksandr Nesterenko, Group IN-41/1");
         System.out.println("====================================================");
     }
@@ -150,12 +173,14 @@ public class Main {
     }
 
     /**
-     * Відображає підменю додавання працівника з кількістю до компанії через {@link Company#addNewEmployee(Employee, int)}.
+     * Відображає підменю додавання працівника з кількістю до компанії через
+     * {@link Company#addNewEmployee(Employee, int)} та зберігає створений об’єкт у БД.
      *
-     * @param scanner об’єкт для зчитування даних
-     * @param company об’єкт компанії-контейнера
+     * @param scanner         об’єкт для зчитування даних
+     * @param company         об’єкт компанії-контейнера
+     * @param databaseManager менеджер збереження даних у PostgreSQL
      */
-    private static void handleAddEmployeeMenu(Scanner scanner, Company company) {
+    private static void handleAddEmployeeMenu(Scanner scanner, Company company, DatabaseManager databaseManager) {
         while (true) {
             System.out.println("\n--- Select Employee Type to Add ---");
             System.out.println("1. Base Employee (Employee)");
@@ -199,6 +224,8 @@ public class Main {
                         + company.getEmployeeQuantity(newEmployee)
                         + " | Unique positions: " + company.getEmployees().size()
                         + " | Total staff: " + company.getTotalStaffCount());
+
+                databaseManager.insertEmployee(newEmployee, quantity);
                 return;
             } catch (IllegalArgumentException e) {
                 System.out.println("Validation error: " + e.getMessage() + " Operation cancelled.");
