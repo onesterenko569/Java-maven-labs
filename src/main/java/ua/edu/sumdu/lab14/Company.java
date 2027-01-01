@@ -1,15 +1,21 @@
 package ua.edu.sumdu.lab14;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 
 /**
  * Клас-контейнер предметної області, що описує компанію,
  * реалізує агрегацію колекції працівників {@link ArrayList},
  * облік їх кількості за допомогою класу-обгортки {@link Integer}
- * та сортування об’єктів через {@link Comparable}.
+ * та сортування об’єктів через {@link Comparable} і {@link Comparator}.
  */
 public class Company {
 
@@ -134,6 +140,24 @@ public class Company {
     public ArrayList<Employee> getSortedEmployees() {
         ArrayList<Employee> sortedEmployees = new ArrayList<Employee>(employees);
         Collections.sort(sortedEmployees);
+        return sortedEmployees;
+    }
+
+    /**
+     * Повертає новий список працівників, відсортований за переданим компаратором
+     * ({@link Comparator}), не змінюючи вихідну колекцію {@link #employees}
+     * та її відповідність до паралельного списку кількостей {@link #quantities}.
+     *
+     * @param comparator критерій порівняння працівників
+     * @return відсортована копія списку працівників
+     * @throws IllegalArgumentException якщо {@code comparator} дорівнює null
+     */
+    public ArrayList<Employee> getSortedEmployees(Comparator<Employee> comparator) {
+        if (comparator == null) {
+            throw new IllegalArgumentException("Comparator cannot be null.");
+        }
+        ArrayList<Employee> sortedEmployees = new ArrayList<Employee>(employees);
+        Collections.sort(sortedEmployees, comparator);
         return sortedEmployees;
     }
 

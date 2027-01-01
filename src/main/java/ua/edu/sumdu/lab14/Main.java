@@ -1,19 +1,22 @@
 package ua.edu.sumdu.lab14;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Scanner;
 
 /**
  * Драйвер-клас для демонстрації роботи класу-контейнера {@link Company}
- * з абстрактним базовим класом {@link Employee}, інтерфейсом {@link Comparable},
- * сортуванням колекції через {@link java.util.Collections#sort(java.util.List)}
+ * з абстрактним базовим класом {@link Employee}, анонімними внутрішніми класами,
+ * що реалізують {@link Comparator}, сортуванням колекції через
+ * {@link java.util.Collections#sort(java.util.List, Comparator)}
  * та обробкою даних у файлі {@code input.txt}.
  */
 public class Main {
 
     /**
      * Точка входу в програму. Завантажує об’єкт {@link Company} та його працівників із {@code input.txt},
-     * обробляє команди меню (включно із сортуванням) та зберігає актуальний стан під час завершення роботи.
+     * обробляє команди меню (включно з підменю сортування за різними критеріями)
+     * та зберігає актуальний стан під час завершення роботи.
      *
      * @param args аргументи командного рядка
      */
@@ -39,7 +42,7 @@ public class Main {
                     displayCompanyAndEmployees(company);
                     break;
                 case "4":
-                    displaySortedEmployees(company);
+                    handleSortMenu(scanner, company);
                     break;
                 case "5":
                     Company.saveToTextFile(company, Company.DEFAULT_FILE_NAME);
@@ -59,8 +62,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("====================================================");
-        System.out.println("Practical Work #13 | Variant 4");
-        System.out.println("Topic: Abstract Classes, Interfaces, and Comparable");
+        System.out.println("Practical Work #14 | Variant 4");
+        System.out.println("Topic: Inner Classes and Interface Comparator");
         System.out.println("Student: Oleksandr Nesterenko, Group IN-41/1");
         System.out.println("====================================================");
     }
@@ -128,6 +131,72 @@ public class Main {
                     return;
                 default:
                     System.out.println("Error: invalid option. Please enter a number from 0 to 4.");
+            }
+        }
+    }
+
+    /**
+     * Відображає підменю вибору критерію сортування з використанням
+     * анонімних внутрішніх класів, що реалізують {@link Comparator}.
+     *
+     * @param scanner об’єкт для зчитування даних із клавіатури
+     * @param company об’єкт компанії-контейнера
+     */
+    private static void handleSortMenu(Scanner scanner, Company company) {
+        while (true) {
+            System.out.println("\n--- Sort Menu ---");
+            System.out.println("1. Sort by monthly salary (ascending)");
+            System.out.println("2. Sort by experience in years (descending)");
+            System.out.println("3. Sort by total annual compensation (ascending)");
+            System.out.println("0. Return to main menu");
+            System.out.print("Select sorting criterion: ");
+
+            String sortChoice = scanner.nextLine().trim();
+            switch (sortChoice) {
+                case "1":
+                    Comparator<Employee> bySalaryComparator = new Comparator<Employee>() {
+                        @Override
+                        public int compare(Employee o1, Employee o2) {
+                            int result = Double.compare(o1.getSalary(), o2.getSalary());
+                            if (result != 0) {
+                                return result;
+                            }
+                            return o1.compareTo(o2);
+                        }
+                    };
+                    displaySortedEmployees(company, bySalaryComparator, "monthly salary, ascending");
+                    break;
+                case "2":
+                    Comparator<Employee> byExperienceDescComparator = new Comparator<Employee>() {
+                        @Override
+                        public int compare(Employee o1, Employee o2) {
+                            int result = Integer.compare(o2.getExperienceYears(), o1.getExperienceYears());
+                            if (result != 0) {
+                                return result;
+                            }
+                            return o1.compareTo(o2);
+                        }
+                    };
+                    displaySortedEmployees(company, byExperienceDescComparator, "experience in years, descending");
+                    break;
+                case "3":
+                    Comparator<Employee> byTotalCompensationComparator = new Comparator<Employee>() {
+                        @Override
+                        public int compare(Employee o1, Employee o2) {
+                            int result = Double.compare(o1.calculateTotalCompensation(), o2.calculateTotalCompensation());
+                            if (result != 0) {
+                                return result;
+                            }
+                            return o1.compareTo(o2);
+                        }
+                    };
+                    displaySortedEmployees(company, byTotalCompensationComparator, "total annual compensation, ascending");
+                    break;
+                case "0":
+                    System.out.println("Returning to main menu.");
+                    return;
+                default:
+                    System.out.println("Error: invalid option. Please enter 0, 1, 2, or 3.");
             }
         }
     }
@@ -236,14 +305,17 @@ public class Main {
     }
 
     /**
-     * Отримує відсортовану копію списку працівників через {@link Comparable} та виводить її у консоль.
+     * Отримує відсортовану копію списку працівників за обраним {@link Comparator}
+     * та виводить її у консоль.
      *
-     * @param company об’єкт компанії-контейнера
+     * @param company             об’єкт компанії-контейнера
+     * @param comparator          анонімний компаратор для сортування
+     * @param criteriaDescription текстовий опис обраного критерію
      */
-    private static void displaySortedEmployees(Company company) {
-        ArrayList<Employee> sortedEmployees = company.getSortedEmployees();
+    private static void displaySortedEmployees(Company company, Comparator<Employee> comparator, String criteriaDescription) {
+        ArrayList<Employee> sortedEmployees = company.getSortedEmployees(comparator);
 
-        System.out.println("\n=== Sorted Employees (by name, via Comparable) ===");
+        System.out.println("\n=== Sorted Employees (" + criteriaDescription + ") ===");
         if (sortedEmployees.isEmpty()) {
             System.out.println("The company has no employees to sort.");
             return;
